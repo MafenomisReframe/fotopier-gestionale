@@ -1013,7 +1013,16 @@ function bindAdm(){
   document.querySelectorAll('[data-startlav]').forEach(function(b){b.addEventListener('click',function(){var w=byId(b.dataset.startlav);if(!w)return;w.lavorazione=true;delete w.lavEsc;persist(w);location.hash='lavoro-'+w.id})});
   document.querySelectorAll('#admY .chip[data-y]').forEach(function(b){b.addEventListener('click',function(){S.admY=b.dataset.y;route2()})});var pw=$('#admPw');if(pw)pw.addEventListener('click',admChange);
   document.querySelectorAll('tr.click').forEach(function(r){r.addEventListener('click',function(){location.hash='matrimonio-'+r.dataset.id})});
+  document.querySelectorAll('[data-cons]').forEach(function(bt){bt.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(!bt.dataset.armed){bt.dataset.armed='1';bt.textContent='Sicuro? Clicca ancora';setTimeout(function(){if(document.body.contains(bt)){delete bt.dataset.armed;bt.textContent='Conferma consegna'}},4000);return}
+    var w=byId(bt.dataset.cons);if(!w)return;consegnaW(w);toast('Consegnato: '+nomiSposi(w));route2()})});
 }
+function consegnaW(w){
+  lavoriL(w).forEach(function(x){x.stato='consegnato'});
+  if(lavoriL(w).some(function(x){return x.k==='foto'}))w.album='consegnato';
+  if(lavoriL(w).some(function(x){return x.k==='video'}))w.videoFase='consegnato';
+  w.lavorazione=true;syncFinito(w);persist(w)}
 function kpi(l,v,n){return '<div class="card kpi"><div class="l">'+esc(l)+'</div><div class="v">'+esc(v)+'</div><div class="n">'+esc(n)+'</div></div>'}
 function itemW(w,right,html){
   var d=parseD(w.data),st=statoW(w);
@@ -1043,7 +1052,7 @@ function viewList(){
   if(!rows.length)return out+'<div class="card empty">Nessun matrimonio trovato.</div>';
   out+='<div class="card scroll tlw"><table class="tl"><thead><tr><th>N.</th><th>Data</th><th>Sposi</th><th>Servizi</th><th>Stato</th></tr></thead><tbody>'
    +rows.map(function(w){var st=statoW(w);
-     return '<tr class="click rc '+(st.k==='consegnato'||st.k==='finito'?'rrd':(totale(w)>0||w.contrattoGenerato?'rok':'rno'))+'" data-id="'+esc(w.id)+'"><td>'+esc(lab(w))+'</td><td>'+esc(dshort(w.data))+'</td><td><b>'+esc(nomiSposi(w))+'</b></td><td>'+esc(attivi(w).map(function(x){return svcLabel(x.k)}).join(', '))+'</td><td><span class="pill '+st.c+'">'+esc(st.t)+'</span></td></tr>'}).join('')
+     return '<tr class="click rc '+(st.k==='consegnato'||st.k==='finito'?'rrd':(totale(w)>0||w.contrattoGenerato?'rok':'rno'))+'" data-id="'+esc(w.id)+'"><td>'+esc(lab(w))+'</td><td>'+esc(dshort(w.data))+'</td><td><b>'+esc(nomiSposi(w))+'</b></td><td>'+esc(attivi(w).map(function(x){return svcLabel(x.k)}).join(', '))+'</td><td><span class="pill '+st.c+'">'+esc(st.t)+'</span>'+((st.k==='lavoro'||st.k==='finito')?' <button class="btn sm pri" data-cons="'+esc(w.id)+'" style="background:#2e9d5b;border-color:#2e9d5b;color:#fff;margin-left:8px">Conferma consegna</button>':'')+'</td></tr>'}).join('')
    +'</tbody></table></div>';
   return out;
 }
