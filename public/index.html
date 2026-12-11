@@ -727,7 +727,7 @@ function lavCard(w){
   var sv=attivi(w).filter(function(x){return x.k!=='share'}).map(function(x){return '<div class="sv"><b>'+esc(svcLabel(x.k))+'</b><span>'+esc(x.desc||'')+'</span></div>'}).join('');
   return '<a class="card lw" style="border-color:'+tag[1]+'" href="#lavoro-'+esc(w.id)+'"><div class="row" style="gap:10px;align-items:center;margin-bottom:6px"><span class="pill" style="background:'+tag[1]+';color:'+tag[2]+';border-color:transparent;font-weight:800;letter-spacing:.06em">'+tag[0]+'</span><h2 style="margin:0">'+esc(nomiSposi(w))+'</h2></div><div class="hint" style="margin-bottom:8px">'+esc(dlong(w.data))+'</div>'
    +'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+timerPill(w)+prontoPill(w)+videoPill(w)+albumPill(w)+'</div>'
-   +sv+'<div style="text-align:right;margin-top:8px"><button class="btn sm" data-lavx="'+esc(w.id)+'" style="color:#d93025;border-color:#d93025">Togli dalla lavorazione</button></div></a>';
+   +sv+'<div style="text-align:right;margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sm pri" data-lavc="'+esc(w.id)+'" style="background:#2e9d5b;border-color:#2e9d5b;color:#fff">Conferma consegna</button><button class="btn sm" data-lavx="'+esc(w.id)+'" style="color:#d93025;border-color:#d93025">Togli dalla lavorazione</button></div></a>';
 }
 function viewLav(){
   var all=conf().filter(function(w){return inYr(w)&&!w.lavEsc&&w.lavorazione&&lavoriL(w).length});
@@ -1009,6 +1009,10 @@ function bindAdm(){
   if(nl){nl.addEventListener('click',function(e){if(e.target===nl)nl.open=false});
     document.addEventListener('keydown',function esc2(e){if(!document.body.contains(nl)){document.removeEventListener('keydown',esc2);return}if(e.key==='Escape')nl.open=false});
     var q=nl.querySelector('.nls');if(q)q.addEventListener('input',function(){var t=q.value.toLowerCase();nl.querySelectorAll('.nlr').forEach(function(b){b.style.display=b.textContent.toLowerCase().indexOf(t)>=0?'':'none'})})}
+  document.querySelectorAll('[data-lavc]').forEach(function(bt){bt.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(!bt.dataset.armed){bt.dataset.armed='1';bt.textContent='Sicuro? Clicca ancora';setTimeout(function(){if(document.body.contains(bt)){delete bt.dataset.armed;bt.textContent='Conferma consegna'}},4000);return}
+    var w=byId(bt.dataset.lavc);if(!w)return;consegnaW(w);toast('Consegnato: '+nomiSposi(w));route2()})});
   document.querySelectorAll('[data-lavx]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var w=byId(b.dataset.lavx);if(!w)return;if(!confirm('Togliere '+nomiSposi(w)+' dalla Lavorazione?\nIl matrimonio resta nell\u2019elenco Matrimoni; potrai riaggiungerlo da + Nuova lavorazione.'))return;w.lavEsc=true;delete w.lavorazione;persist(w);toast('Tolto dalla lavorazione');route2()})});
   document.querySelectorAll('[data-startlav]').forEach(function(b){b.addEventListener('click',function(){var w=byId(b.dataset.startlav);if(!w)return;w.lavorazione=true;delete w.lavEsc;persist(w);location.hash='lavoro-'+w.id})});
   document.querySelectorAll('#admY .chip[data-y]').forEach(function(b){b.addEventListener('click',function(){S.admY=b.dataset.y;route2()})});var pw=$('#admPw');if(pw)pw.addEventListener('click',admChange);
